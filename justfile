@@ -49,9 +49,10 @@ test-clean:
 # Other checks
 ####################################################################################################
 
-# Lint with Clippy (denying warnings)
+# Lint with Clippy (denying warnings) and ast-grep (all rules set to error severity)
 lint *ARGS:
     CARGO_BUILD_WARNINGS=deny cargo clippy --workspace --all-targets {{ ARGS }}
+    ast-grep test && ast-grep scan --error
 
 # Lint for aarch64-unknown-linux-gnu, x86_64-unknown-linux-gnu, and aarch64-apple-darwin
 lint-targets: (lint '--target' 'aarch64-unknown-linux-gnu') \
