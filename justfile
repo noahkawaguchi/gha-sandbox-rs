@@ -6,6 +6,8 @@ set dotenv-load
 
 pg-tag := '18.6-alpine3.24' # Should match the tag in `ci-cd.yml`
 
+everything-flags := '--workspace --all-targets'
+
 ####################################################################################################
 # All checks to match CI
 ####################################################################################################
@@ -38,7 +40,7 @@ test *ARGS:
 # Inner test helper with no setup/teardown (factored out for CI)
 [private]
 test-only *ARGS:
-    cargo test --workspace --all-targets {{ ARGS }}
+    cargo test {{ everything-flags }} {{ ARGS }}
 
 # Stop the test database container
 [private]
@@ -49,18 +51,21 @@ test-clean:
 # Other checks
 ####################################################################################################
 
-# Lint with Clippy (denying warnings)
-lint *ARGS:
-    CARGO_BUILD_WARNINGS=deny cargo clippy --workspace --all-targets {{ ARGS }}
+# Lint with Clippy, ast-grep, and Tombi (warnings as errors)
+lint:
+    CARGO_BUILD_WARNINGS=deny cargo clippy {{ everything-flags }}
+    ast-grep test && ast-grep scan --error
+    tombi lint --error-on-warnings
 
-# Lint for aarch64-unknown-linux-gnu, x86_64-unknown-linux-gnu, and aarch64-apple-darwin
-lint-targets: (lint '--target' 'aarch64-unknown-linux-gnu') \
-              (lint '--target' 'x86_64-unknown-linux-gnu') \
-              (lint '--target' 'aarch64-apple-darwin')
-
-# Check formatting
+# Check formatting with rustfmt and Tombi
 fmt-check:
-    cargo fmt --all --check && echo 'Formatting check passed'
+    RUSTUP_TOOLCHAIN=nightly cargo fmt --all --check && echo 'Formatting check passed'
+    tombi format --error-on-warnings --check --diff
+
+# Apply formatting changes with rustfmt and Tombi
+fmt:
+    RUSTUP_TOOLCHAIN=nightly cargo fmt --all
+    tombi format --diff
 
 # Check spelling with Codebook
 spell-check:

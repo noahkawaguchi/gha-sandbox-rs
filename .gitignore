@@ -2,5 +2,5 @@
 !.env.example
 !.envrc
 
-/.direnv/
 /target/
+/.direnv/
