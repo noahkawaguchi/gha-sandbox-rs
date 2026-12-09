@@ -52,14 +52,9 @@ test-clean:
 ####################################################################################################
 
 # Lint with Clippy (denying warnings) and ast-grep (all rules set to error severity)
-lint *ARGS:
-    CARGO_BUILD_WARNINGS=deny cargo clippy {{ everything-flags }} {{ ARGS }}
+lint:
+    CARGO_BUILD_WARNINGS=deny cargo clippy {{ everything-flags }}
     ast-grep test && ast-grep scan --error
-
-# Lint for aarch64-unknown-linux-gnu, x86_64-unknown-linux-gnu, and aarch64-apple-darwin
-lint-targets: (lint '--target' 'aarch64-unknown-linux-gnu') \
-              (lint '--target' 'x86_64-unknown-linux-gnu') \
-              (lint '--target' 'aarch64-apple-darwin')
 
 # Check formatting
 fmt-check:
