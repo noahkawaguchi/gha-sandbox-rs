@@ -35,6 +35,7 @@
             ast-grep
             codebook
             just
+            tombi
           ];
         };
       }
