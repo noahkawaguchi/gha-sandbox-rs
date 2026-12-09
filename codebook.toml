@@ -1,4 +1,5 @@
 words = [
+    "TOCTOU",
     "buildx",
     "clippy",
     "direnv",
