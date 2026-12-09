@@ -6,6 +6,8 @@ set dotenv-load
 
 pg-tag := '18.6-alpine3.24' # Should match the tag in `ci-cd.yml`
 
+everything-flags := '--workspace --all-targets'
+
 ####################################################################################################
 # All checks to match CI
 ####################################################################################################
@@ -38,7 +40,7 @@ test *ARGS:
 # Inner test helper with no setup/teardown (factored out for CI)
 [private]
 test-only *ARGS:
-    cargo test --workspace --all-targets {{ ARGS }}
+    cargo test {{ everything-flags }} {{ ARGS }}
 
 # Stop the test database container
 [private]
@@ -51,7 +53,7 @@ test-clean:
 
 # Lint with Clippy (denying warnings) and ast-grep (all rules set to error severity)
 lint *ARGS:
-    CARGO_BUILD_WARNINGS=deny cargo clippy --workspace --all-targets {{ ARGS }}
+    CARGO_BUILD_WARNINGS=deny cargo clippy {{ everything-flags }} {{ ARGS }}
     ast-grep test && ast-grep scan --error
 
 # Lint for aarch64-unknown-linux-gnu, x86_64-unknown-linux-gnu, and aarch64-apple-darwin
