@@ -17,9 +17,6 @@ mod tests {
     use {super::*, std::assert_matches};
 
     #[test]
-    fn make_ci_fail() { assert_eq!(try_add(2, 2), Ok(5)) }
-
-    #[test]
     fn math_works_1() { assert_eq!(try_add(2, 2), Ok(4)) }
 
     #[test]
