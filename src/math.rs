@@ -1,10 +1,16 @@
-pub(crate) fn try_add(x: i32, y: i32) -> Result<i32, String> {
+/// Attempts to add `x` and `y`.
+///
+/// # Errors
+///
+/// Returns `Err` if the addition overflows `i32`.
+pub fn try_add(x: i32, y: i32) -> Result<i32, String> {
     x.checked_add(y)
-        .ok_or_else(|| format!("Overflowed i32 adding {x} + {y}"))
+        .ok_or_else(|| format!("overflowed i32 adding {x} + {y}"))
 }
 
 /// Generates a random number in the range [0, max].
-pub(crate) fn random_number_le(max: u8) -> u8 { rand::random_range(0..=max) }
+#[must_use]
+pub fn random_number_le(max: u8) -> u8 { rand::random_range(0..=max) }
 
 #[cfg(test)]
 mod tests {
