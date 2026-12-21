@@ -142,3 +142,29 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  # Create a tag when a new version is pushed to main
+  tag:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: container-image # Serves as a gate for all checks passing
+    runs-on: ubuntu-slim
+    permissions: { contents: write }
+    steps:
+      - *checkout
+
+      - name: Tag if version is new
+        shell: bash # For pipefail
+        run: |
+          version=$(cargo metadata --no-deps --format-version 1 |
+            jq --exit-status --raw-output '.packages[0].version')
+          tag="v$version"
+
+          if git ls-remote --exit-code origin "refs/tags/$tag"; then
+            echo "$tag already exists, nothing to do"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email \
+              "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag "$tag" --message="$tag"
+            git push origin "$tag"
+          fi
