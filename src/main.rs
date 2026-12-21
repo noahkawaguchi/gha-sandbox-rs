@@ -1,5 +1,4 @@
-mod env;
-mod math;
+use gha_sandbox_rs::math;
 
 fn main() {
     let (x, y) = (2, 6);
