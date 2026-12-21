@@ -99,11 +99,23 @@ jobs:
   # the workflow was triggered by a push to main. Publishes both a commit hash
   # tag and a latest tag.
   container-image:
+    # Run the job even if a dependency fails or the workflow is canceled so it
+    # can serve as the single required check
+    if: always()
     runs-on: ubuntu-26.04-arm
     permissions: { packages: write }
     needs: [test, lint, fmt-check, spell-check]
 
     steps:
+      - name: Check results of dependencies
+        if: >-
+          contains(needs.*.result, 'failure')
+          || contains(needs.*.result, 'cancelled')
+          || contains(needs.*.result, 'skipped')
+        run: |
+          echo 'Checks did not all pass' >&2
+          exit 1
+
       # Necessary for caching in build-push-action
       - uses: docker/setup-buildx-action@v4
 
