@@ -147,7 +147,7 @@ jobs:
   tag:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: container-image # Serves as a gate for all checks passing
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-26.04-arm
     permissions: { contents: write }
     steps:
       - *checkout
