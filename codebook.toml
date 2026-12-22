@@ -13,6 +13,7 @@ words = [
     "pipefail",
     "rustfmt",
     "rustup",
+    "taiki",
 ]
 
 ignore_paths = ["Cargo.lock", "flake.lock"]
