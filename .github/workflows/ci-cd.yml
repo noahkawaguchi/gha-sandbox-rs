@@ -154,7 +154,8 @@ jobs:
     runs-on: ubuntu-26.04-arm
     permissions: { contents: write }
     steps:
-      - *checkout
+      # Unlike the other jobs, persist credentials so the tag can be pushed
+      - uses: actions/checkout@v7
 
       - name: Tag if version is new
         shell: bash # For pipefail
