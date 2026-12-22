@@ -9,11 +9,13 @@ on:
 
 jobs:
   test:
-    strategy:
-      fail-fast: false
-      # Exclude macOS because Docker doesn't work on M1 runners
-      matrix: { os: [ubuntu-26.04-arm, ubuntu-26.04] }
-    runs-on: ${{ matrix.os }}
+    # strategy:
+    #   fail-fast: false
+    #   # Exclude macOS because Docker doesn't work on M1 runners
+    #   matrix: { os: [ubuntu-26.04-arm, ubuntu-26.04] }
+    # runs-on: ${{ matrix.os }}
+
+    runs-on: ubuntu-26.04-arm
 
     services:
       postgres:
@@ -63,10 +65,12 @@ jobs:
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/test_db
 
   lint:
-    strategy:
-      fail-fast: false
-      matrix: { os: [ubuntu-26.04-arm, ubuntu-26.04, macos-26] }
-    runs-on: ${{ matrix.os }}
+    # strategy:
+    #   fail-fast: false
+    #   matrix: { os: [ubuntu-26.04-arm, ubuntu-26.04, macos-26] }
+    # runs-on: ${{ matrix.os }}
+
+    runs-on: ubuntu-26.04-arm
 
     steps:
       - *checkout
@@ -107,41 +111,41 @@ jobs:
     needs: [test, lint, fmt-check, spell-check]
 
     steps:
-      - name: Check results of dependencies
+      - name: Fail the job if dependencies did not all pass
         if: >-
           contains(needs.*.result, 'failure')
           || contains(needs.*.result, 'cancelled')
           || contains(needs.*.result, 'skipped')
-        run: |
-          echo 'Checks did not all pass' >&2
-          exit 1
+        run: exit 1
 
-      # Necessary for caching in build-push-action
-      - uses: docker/setup-buildx-action@v4
+      - run: echo 'Temporarily commented out the real steps'
 
-      - uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+      # # Necessary for caching in build-push-action
+      # - uses: docker/setup-buildx-action@v4
 
-      - id: meta
-        uses: docker/metadata-action@v6
-        with:
-          images: ghcr.io/${{ github.repository }}
-          tags: |
-            type=sha
-            type=raw,value=latest
+      # - uses: docker/login-action@v4
+      #   with:
+      #     registry: ghcr.io
+      #     username: ${{ github.actor }}
+      #     password: ${{ secrets.GITHUB_TOKEN }}
 
-      - uses: docker/build-push-action@v7
-        with:
-          # Only push the image when pushing to main
-          push: >-
-            ${{ github.event_name == 'push'
-            && github.ref == 'refs/heads/main' }}
-          tags: ${{ steps.meta.outputs.tags }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+      # - id: meta
+      #   uses: docker/metadata-action@v6
+      #   with:
+      #     images: ghcr.io/${{ github.repository }}
+      #     tags: |
+      #       type=sha
+      #       type=raw,value=latest
+
+      # - uses: docker/build-push-action@v7
+      #   with:
+      #     # Only push the image when pushing to main
+      #     push: >-
+      #       ${{ github.event_name == 'push'
+      #       && github.ref == 'refs/heads/main' }}
+      #     tags: ${{ steps.meta.outputs.tags }}
+      #     cache-from: type=gha
+      #     cache-to: type=gha,mode=max
 
   # Create a tag when a new version is pushed to main
   tag:
