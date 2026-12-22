@@ -107,14 +107,12 @@ jobs:
     needs: [test, lint, fmt-check, spell-check]
 
     steps:
-      - name: Check results of dependencies
+      - name: Fail the job if dependencies did not all pass
         if: >-
           contains(needs.*.result, 'failure')
           || contains(needs.*.result, 'cancelled')
           || contains(needs.*.result, 'skipped')
-        run: |
-          echo 'Checks did not all pass' >&2
-          exit 1
+        run: exit 1
 
       # Necessary for caching in build-push-action
       - uses: docker/setup-buildx-action@v4
