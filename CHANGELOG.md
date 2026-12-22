@@ -8,6 +8,10 @@ as interpreted by [Cargo](https://doc.rust-lang.org/cargo/reference/semver.html)
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-22
+
+No changes, just experimenting with releases.
+
 ## [0.1.0] - 2026-12-21
 
 Initial release.
