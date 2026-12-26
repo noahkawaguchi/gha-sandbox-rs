@@ -65,12 +65,12 @@ jobs:
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/test_db
 
   lint:
-    # strategy:
-    #   fail-fast: false
-    #   matrix: { os: [ubuntu-26.04-arm, ubuntu-26.04, macos-26] }
-    # runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix: { os: [ubuntu-26.04-arm, ubuntu-26.04, macos-26] }
+    runs-on: ${{ matrix.os }}
 
-    runs-on: ubuntu-26.04-arm
+    # runs-on: ubuntu-26.04-arm
 
     steps:
       - *checkout
