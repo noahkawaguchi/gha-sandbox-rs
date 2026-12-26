@@ -179,9 +179,9 @@ jobs:
 
           if ! git ls-remote --exit-code origin "refs/tags/$tag" > /dev/null
           then
-            git config user.name "github-actions[bot]"
+            git config user.name 'github-actions[bot]'
             git config user.email \
-              "41898282+github-actions[bot]@users.noreply.github.com"
+              '41898282+github-actions[bot]@users.noreply.github.com'
             git tag "$tag" --message="$tag"
             git push origin "$tag"
           fi
